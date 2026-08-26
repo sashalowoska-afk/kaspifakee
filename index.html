@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes" />
+  <title>Kaspi.kz</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="manifest" href="manifest.json">
+  <style>
+    #preview {
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      max-height: 60vh;
+      overflow: hidden;
+      touch-action: none;
+      position: relative;
+    }
+
+    .zoomable-image {
+      max-width: none;
+      max-height: none;
+      border-radius: 12px;
+      touch-action: none;
+      user-select: none;
+      position: absolute;
+      left: 0;
+      top: 0;
+      transform-origin: 0 0;
+    }
+
+    .copy-icon {
+      height: 18px !important;
+      width: 22px !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="title">
+        <img src="arrow.png" alt="" class="back-icon" />
+        <h1 class="text-title">Удостоверение личности</h1>
+      </div>
+
+      <div class="tab">
+        <div class="btntab">
+          <input type="radio" name="tab-btn" id="tab-btn-1" value="doc" checked />
+          <label for="tab-btn-1">Документ</label>
+
+          <input type="radio" name="tab-btn" id="tab-btn-2" value="req" />
+          <label for="tab-btn-2">Реквизиты</label>
+        </div>
+      </div>
+    </div>
+
+    <div id="doc" class="tab-content active">
+      <div class="middle">
+        <div class="img-upload">
+          <div class="input-img" id="upload-container">
+            <input type="file" name="img-upl" id="idupload" class="input-file" accept="image/*" />
+            <label for="idupload" id="upload-label"><span>Загрузить</span></label>
+          </div>
+          <div id="preview"></div>
+        </div>
+      </div>
+
+      <div class="footer">
+        <div class="btnfooter" id="docbtn">
+          <button id="btnftr1">
+            <img src="qr.png" alt="" class="qrbtn" />
+            Предъявить документ
+          </button>
+          <button id="btnftr2" class="share">
+            <img src="upload.png" alt="" class="uploadbtn" />
+            Отправить документ
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div id="req" class="tab-content">
+      <ul class="rekvizit">
+        <li>
+          <span class="atritem">ФИО</span>
+          <input type="text" maxlength="32" spellcheck="false" class="rekitem" id="1"/>
+          <img src="copy.png" alt="" class="copy-icon" />
+        </li>
+        <li>
+          <span class="atritem">ИИН</span>
+          <input type="text" maxlength="12" class="rekitem" id="2"/>
+          <img src="copy.png" alt="" class="copy-icon"  />
+        </li>
+        <li>
+          <span class="atritem">Дата рождения</span>
+          <input type="text" maxlength="10" class="rekitem" id="3"/>
+          <img src="copy.png" alt="" class="copy-icon" />
+        </li>
+        <li>
+          <span class="atritem">Номер документа</span>
+          <input type="text" maxlength="9" class="rekitem" id="4"/>
+          <img src="copy.png" alt="" class="copy-icon" />
+        </li>
+        <li>
+          <span class="atritem">Дата выдачи</span>
+          <input type="text" maxlength="10" class="rekitem" id="5"/>
+          <img src="copy.png" alt="" class="copy-icon" />
+        </li>
+        <li>
+          <span class="atritem">Срок действия</span>
+          <input type="text" maxlength="10" class="rekitem" id="6"/>
+          <img src="copy.png" alt="" class="copy-icon" />
+        </li>
+      </ul>
+      <div class="footer">
+        <div class="btnfooter" id="docbtn">
+          <button id="btnftr2" class="share">
+            <img src="upload.png" alt="" class="uploadbtn" />
+            Отправить реквизиты
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+     document.addEventListener('DOMContentLoaded', () => {
+    const fields = ['fio', 'iin', 'birthdate', 'docnum', 'issuedate', 'expiry'];
+    
+    // Восстановление текста
+    fields.forEach(id => {
+      const input = document.getElementById(id);
+      if (localStorage.getItem(id)) {
+        input.value = localStorage.getItem(id);
+      }
+      input.addEventListener('input', () => {
+        localStorage.setItem(id, input.value);
+      });
+    });
+
+    // Восстановление изображения
+    const fileInput = document.getElementById('idupload');
+    const preview = document.getElementById('preview');
+    const uploadLabel = document.getElementById('upload-label');
+
+    const savedImage = localStorage.getItem('uploadedImage');
+    if (savedImage) {
+      const img = document.createElement('img');
+      img.src = savedImage;
+      img.className = 'zoomable-image';
+      preview.innerHTML = '';
+      preview.appendChild(img);
+      if (uploadLabel) uploadLabel.style.display = 'none';
+    }
+
+    // Сохранение изображения
+    fileInput.addEventListener('change', function () {
+      const file = this.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = function (e) {
+          const img = document.createElement('img');
+          img.src = e.target.result;
+          img.className = 'zoomable-image';
+          preview.innerHTML = '';
+          preview.appendChild(img);
+          localStorage.setItem('uploadedImage', e.target.result);
+          if (uploadLabel) uploadLabel.style.display = 'none';
+        };
+        reader.readAsDataURL(file);
+      }
+    });
+  });
+    const radioDoc = document.getElementById("tab-btn-1");
+    const radioReq = document.getElementById("tab-btn-2");
+
+    const docSection = document.getElementById("doc");
+    const reqSection = document.getElementById("req");
+
+    radioDoc.addEventListener("change", () => {
+      if (radioDoc.checked) {
+        docSection.classList.add("active");
+        reqSection.classList.remove("active");
+      }
+    });
+
+    radioReq.addEventListener("change", () => {
+      if (radioReq.checked) {
+        reqSection.classList.add("active");
+        docSection.classList.remove("active");
+      }
+    });
+
+    const input = document.getElementById("idupload");
+    const label = document.getElementById("upload-label");
+    const preview = document.getElementById("preview");
+
+    input.addEventListener("change", function () {
+      const file = this.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = function (e) {
+          const img = document.createElement("img");
+          img.src = e.target.result;
+          img.className = "zoomable-image";
+          preview.innerHTML = "";
+          preview.appendChild(img);
+          label.style.display = "none";
+
+          let lastScale = 1;
+          let currentScale = 1;
+          let originX = 0;
+          let originY = 0;
+
+          img.addEventListener("touchstart", function (e) {
+            if (e.touches.length === 2) {
+              const rect = img.getBoundingClientRect();
+              originX = (e.touches[0].pageX + e.touches[1].pageX) / 2 - rect.left;
+              originY = (e.touches[0].pageY + e.touches[1].pageY) / 2 - rect.top;
+              img.style.transformOrigin = `${originX}px ${originY}px`;
+              lastScale = Math.hypot(
+                e.touches[0].pageX - e.touches[1].pageX,
+                e.touches[0].pageY - e.touches[1].pageY
+              );
+            }
+          });
+
+          img.addEventListener("touchmove", function (e) {
+            if (e.touches.length === 2) {
+              e.preventDefault();
+              const newScale = Math.hypot(
+                e.touches[0].pageX - e.touches[1].pageX,
+                e.touches[0].pageY - e.touches[1].pageY
+              );
+              const scaleChange = newScale / lastScale;
+              currentScale = Math.min(Math.max(1, currentScale * scaleChange), 5);
+              img.style.transform = `scale(${currentScale})`;
+              lastScale = newScale;
+            }
+          });
+        };
+        reader.readAsDataURL(file);
+      }
+    });
+
+    let scale = 1;
+    preview.addEventListener("wheel", (e) => {
+      const img = preview.querySelector("img");
+      if (!img) return;
+      e.preventDefault();
+      const rect = img.getBoundingClientRect();
+      const originX = e.clientX - rect.left;
+      const originY = e.clientY - rect.top;
+      img.style.transformOrigin = `${originX}px ${originY}px`;
+      scale += e.deltaY * -0.001;
+      scale = Math.min(Math.max(1, scale), 5);
+      img.style.transform = `scale(${scale})`;
+    });
+  </script>
+</body>
+</html>
